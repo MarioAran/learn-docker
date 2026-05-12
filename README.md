@@ -9,13 +9,13 @@
 <h1 align="center">Learn Docker</h1>
 
 <p align="center">
-  <img alt="Lenguaje principal" src="https://img.shields.io/github/languages/top/{{TU_USUARIO_GITHUB}}/learn-docker?color=56BEB8">
+  <img alt="Lenguaje principal" src="https://img.shields.io/github/languages/top/MarioAran/learn-docker?color=56BEB8">
 
-  <img alt="Cantidad de lenguajes" src="https://img.shields.io/github/languages/count/{{TU_USUARIO_GITHUB}}/learn-docker?color=56BEB8">
+  <img alt="Cantidad de lenguajes" src="https://img.shields.io/github/languages/count/MarioAran/learn-docker?color=56BEB8">
 
-  <img alt="Tamaño del repositorio" src="https://img.shields.io/github/repo-size/{{TU_USUARIO_GITHUB}}/learn-docker?color=56BEB8">
+  <img alt="Tamaño del repositorio" src="https://img.shields.io/github/repo-size/MarioAran/learn-docker?color=56BEB8">
 
-  <img alt="Licencia" src="https://img.shields.io/github/license/{{TU_USUARIO_GITHUB}}/learn-docker?color=56BEB8">
+  <img alt="Licencia" src="https://img.shields.io/github/license/MarioAran/learn-docker?color=56BEB8">
 </p>
 
 <!-- Estado -->
@@ -80,6 +80,21 @@ Las siguientes herramientas fueron utilizadas en este proyecto:
 ### Redes
 - Redes bridge personalizadas con aislamiento interno
 
+### Estructura del proyecto 
+- learn-docker/
+- ├── docker-compose.yml     # Archivo principal de orquestación
+- ├── .env                   # Variables de entorno (no se sube)
+- ├── .gitignore            # Reglas de git ignore
+- ├── LICENSE               # Licencia MIT
+- └── README.md             # Este archivo
+
+# Volúmenes (se crean en la primera ejecución)
+- ~/Desktop/wordpress/
+- ├── db_data/              # Archivos de base de datos MySQL
+- ├── wordpress_data/       # Subidas y plugins de WordPress
+- ├── redis/                # Persistencia de Redis
+- └── grafana/              # Dashboards y config de Grafana
+
 ## :white_check_mark: Requisitos ##
 
 Antes de comenzar :checkered_flag:, necesitas tener instalado:
@@ -127,3 +142,51 @@ Servicio	        URL             	         Credenciales
 WordPress	  http://localhost:8000	      Configurar durante la instalación
 phpMyAdmin	http://localhost:8080	      Mismas credenciales de MySQL
 Grafana	    http://localhost:3000	      admin / admin (cambiar en primer inicio)
+
+🌐 INTERNET
+                         │
+                    [frontend] (red pública)
+                    │    │    
+            8000┌───┘    │8080
+                │        │         
+          [wordpress] [phpmyadmin] 
+                │        │        
+                └────┬───┘        
+                     │             
+                  [backend] (red interna, sin internet)
+                  ┌──┴────┐
+                  │       │
+                [db]    [redis]
+              (MySQL)   (caché)
+
+```
+
+## comandos de interes
+
+
+```bash
+# Acceder al shell del contenedor WordPress
+$ docker compose exec wordpress bash
+
+# Acceder a la base de datos MySQL
+$ docker compose exec db mysql -u root -p
+
+# Acceder a la CLI de Redis
+$ docker compose exec redis redis-cli
+
+# Monitorear uso de recursos
+$ docker stats
+
+# Ver información detallada del contenedor
+$ docker compose inspect
+````
+
+
+## crea un archivo .env en el proyecto similar a este
+
+```bash
+MYSQL_ROOT_PASSWORD=tu_contraseña_root
+MYSQL_DATABASE=wordpress
+MYSQL_USER=wp_user
+MYSQL_PASSWORD=tu_contraseña_segura
+````
