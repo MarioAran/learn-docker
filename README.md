@@ -40,7 +40,8 @@
 
 ## :dart: Acerca de ##
 
-Este proyecto es un **stack completo de WordPress containerizado con Docker**, diseñado para aprender fundamentos de DevOps. Incluye:
+Este proyecto es un **stack completo de WordPress containerizado con Docker**, 
+diseñado para aprender fundamentos de DevOps. Incluye:
 
 - 🐳 **Orquestación multi-contenedor** con Docker Compose
 - 🔐 **Aislamiento de red** (backend interno + frontend público)
