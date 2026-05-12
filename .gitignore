@@ -1,0 +1,15 @@
+# .gitignore
+.env
+.env.local
+.env.*.local
+
+# Volúmenes de Docker (opcional)
+~/Desktop/wordpress/
+
+# Archivos del sistema
+.DS_Store
+Thumbs.db
+
+# Archivos de IDE
+.vscode/
+.idea/

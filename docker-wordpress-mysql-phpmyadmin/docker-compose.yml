@@ -1,0 +1,87 @@
+services:
+  db:
+    image: mysql:8
+    volumes:
+      - ~/Desktop/wordpress/db_data:/var/lib/mysql # almacenamiento en pc local
+      #- mysql_data:/var/www/html # almacenamiento en algun lugar que docker quiera 
+
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER} 
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+    healthcheck:
+      test: ["CMD", "mysql", "-h", "localhost", "-u", "root", "-p${MYSQL_ROOT_PASSWORD}", "-e", "SELECT 1"] 
+      interval: 10s 
+      timeout: 5s
+      retries: 10
+    networks:
+     - backend
+  wordpress:
+    depends_on:
+     db: 
+      condition: service_healthy
+
+    image: wordpress:latest
+    volumes:
+      - ~/Desktop/wordpress/wordpress_data:/var/www/html # almacenamiento en pc local
+      #- wordpress_data:/var/www/html # almacenamiento en algun lugar que docker quiera 
+    ports:
+      - "8000:80"
+    restart: always
+    environment:
+      WORDPRESS_DB_HOST: db:3306
+      WORDPRESS_DB_USER: ${MYSQL_USER} 
+      WORDPRESS_DB_PASSWORD: ${MYSQL_PASSWORD}
+      WORDPRESS_DB_NAME: ${MYSQL_DATABASE}
+    networks:
+      - backend
+      - frontend
+  phpmyadmin: 
+    depends_on:
+      db:
+        condition: service_healthy
+    image: phpmyadmin/phpmyadmin
+    ports:
+      - "8080:80"
+    environment:
+      PMA_ARBITRARY: 1 
+      PMA_HOST: db
+      PMA_PORT: 3306
+      PMA_USER: ${MYSQL_USER}
+      PMA_PASSWORD: ${MYSQL_PASSWORD}
+    networks:
+      - backend
+      - frontend
+  redis:
+    image: redis:alpine
+    restart: always
+    networks:
+      - backend
+    volumes:
+      -  ~/Desktop/wordpress/redis:/data # almacenamiento en pc local
+      #- redis_data:/var/www/html # almacenamiento en algun lugar que docker quiera 
+
+    healthcheck:
+      test: ["CMD", "redis-cli","ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+  grafana:
+    image: grafana/grafana
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_DEFAULT_INSTANCE_NAME=my_grafana
+    volumes:
+      - ~/Desktop/wordpress/grafana:/var/lib/grafana # almacenamiento en pc local
+      #- grafana_data:/var/www/html # almacenamiento en algun lugar que docker quiera 
+
+    networks:
+      - frontend
+
+networks:
+  backend:
+    internal: true
+  frontend:
