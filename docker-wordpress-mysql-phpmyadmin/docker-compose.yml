@@ -2,9 +2,7 @@ services:
   db:
     image: mysql:8
     volumes:
-      - ~/Desktop/wordpress/db_data:/var/lib/mysql # almacenamiento en pc local
-      #- mysql_data:/var/www/html # almacenamiento en algun lugar que docker quiera 
-
+      - mysql_data:/var/lib/mysql # almacenamiento en algun lugar que docker quiera 
     restart: always
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
@@ -22,11 +20,9 @@ services:
     depends_on:
      db: 
       condition: service_healthy
-
     image: wordpress:latest
     volumes:
-      - ~/Desktop/wordpress/wordpress_data:/var/www/html # almacenamiento en pc local
-      #- wordpress_data:/var/www/html # almacenamiento en algun lugar que docker quiera 
+      - wordpress_data:/var/www/html # almacenamiento en algun lugar que docker quiera 
     ports:
       - "8000:80"
     restart: always
@@ -60,9 +56,7 @@ services:
     networks:
       - backend
     volumes:
-      -  ~/Desktop/wordpress/redis:/data # almacenamiento en pc local
-      #- redis_data:/var/www/html # almacenamiento en algun lugar que docker quiera 
-
+      - redis_data:/data # almacenamiento en algun lugar que docker quiera 
     healthcheck:
       test: ["CMD", "redis-cli","ping"]
       interval: 10s
@@ -75,11 +69,14 @@ services:
     environment:
       - GF_DEFAULT_INSTANCE_NAME=my_grafana
     volumes:
-      - ~/Desktop/wordpress/grafana:/var/lib/grafana # almacenamiento en pc local
-      #- grafana_data:/var/www/html # almacenamiento en algun lugar que docker quiera 
-
+      - grafana_data:/var/lib/grafana
     networks:
       - frontend
+volumes:
+  mysql_data:
+  wordpress_data:
+  redis_data:
+  grafana_data:
 
 networks:
   backend:
